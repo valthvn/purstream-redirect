@@ -2,169 +2,27 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Purstream</title>
   <meta name="description" content="Accès direct au domaine officiel actif de Purstream, vérifié en temps réel via purstream.wiki.">
 
-  <!-- PWA & Mobile Meta Tags -->
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/app.css">
   <meta name="theme-color" content="#121118">
-  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Purstream">
   <meta name="application-name" content="Purstream">
   <meta name="msapplication-TileColor" content="#121118">
-
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #121118;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #fff;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* Splash Screen Initial */
-    #splash {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      background: radial-gradient(circle at 50% 30%, #1c182a 0%, #121118 70%);
-      z-index: 1000;
-      transition: opacity 0.35s ease, visibility 0.35s;
-    }
-
-    #splash.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .app-icon {
-      width: 88px;
-      height: 88px;
-      border-radius: 22px;
-      margin-bottom: 24px;
-      box-shadow: 0 12px 35px rgba(226, 73, 102, 0.35);
-      animation: pulseLogo 2s infinite ease-in-out;
-    }
-
-    @keyframes pulseLogo {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
-    }
-
-    .spinner {
-      width: 38px;
-      height: 38px;
-      border: 3.5px solid rgba(255, 255, 255, 0.1);
-      border-top-color: #e24966;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-bottom: 18px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .loading-text {
-      font-size: 0.95rem;
-      line-height: 1.4;
-      color: #9ba1b0;
-      letter-spacing: 0.3px;
-      max-width: 300px;
-    }
-
-    .domain-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      color: #10b981;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.2);
-      padding: 5px 12px;
-      border-radius: 20px;
-      margin-top: 18px;
-    }
-
-    .domain-badge[hidden] { display: none; }
-
-    .dot {
-      width: 6px;
-      height: 6px;
-      background: #10b981;
-      border-radius: 50%;
-      flex: 0 0 auto;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: center;
-      margin-top: 22px;
-    }
-
-    .btn {
-      display: inline-block;
-      font-size: 0.85rem;
-      padding: 8px 16px;
-      border-radius: 10px;
-      text-decoration: none;
-      cursor: pointer;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-      font-family: inherit;
-    }
-
-    .btn-primary {
-      color: #e24966;
-      border: 1px solid rgba(226, 73, 102, 0.45);
-      background: rgba(226, 73, 102, 0.08);
-    }
-
-    .btn-primary:hover { background: rgba(226, 73, 102, 0.16); }
-
-    .btn-ghost {
-      color: #9ba1b0;
-      border: 1px solid rgba(155, 161, 176, 0.25);
-      background: transparent;
-    }
-
-    .btn-ghost:hover { background: rgba(155, 161, 176, 0.1); }
-
-    [hidden] { display: none !important; }
-
-    /* Fullscreen App Frame */
-    #app-frame {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-      background: #121118;
-    }
-  </style>
 </head>
 <body>
   <div id="splash">
     <img src="/android-chrome-192x192.png" alt="Purstream" class="app-icon">
     <div class="spinner" id="spinner"></div>
-    <p class="loading-text" id="status-text">Recherche du serveur officiel…</p>
+    <p class="loading-text" id="status-text" role="status" aria-live="polite">Recherche du serveur officiel…</p>
     <div class="domain-badge" id="domain-badge" hidden>
       <span class="dot"></span>
       <span id="domain-text">purstream.wiki</span>
@@ -173,7 +31,7 @@
       <a id="direct-btn" class="btn btn-primary" href="https://purstream.wiki/" target="_blank" rel="noopener noreferrer" hidden>
         Ouvrir directement ↗
       </a>
-      <button id="retry-btn" class="btn btn-ghost" type="button" hidden onclick="location.reload()">
+      <button id="retry-btn" class="btn btn-ghost" type="button" hidden>
         Réessayer
       </button>
     </div>
@@ -181,198 +39,11 @@
 
   <iframe
     id="app-frame"
+    title="Purstream"
     allow="autoplay *; fullscreen *; picture-in-picture *; encrypted-media *; web-share *"
-    allowfullscreen="true"
-    webkitallowfullscreen="true"
-    mozallowfullscreen="true">
+    allowfullscreen>
   </iframe>
 
-  <script>
-    (function () {
-      "use strict";
-
-      var FALLBACK_URL = "https://purstream.wiki/";
-      var CACHE_KEY = "purstream:live-url";
-      var CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 h
-      var API_TIMEOUT_MS = 4000;
-      var LOAD_TIMEOUT_MS = 10000;
-
-      var frame = document.getElementById("app-frame");
-      var splash = document.getElementById("splash");
-      var spinner = document.getElementById("spinner");
-      var statusText = document.getElementById("status-text");
-      var domainBadge = document.getElementById("domain-badge");
-      var domainText = document.getElementById("domain-text");
-      var directBtn = document.getElementById("direct-btn");
-      var retryBtn = document.getElementById("retry-btn");
-
-      var splashHidden = false;
-      var loadTimer = null;
-
-      // Service Worker : nécessaire pour que le navigateur propose l'installation.
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("/sw.js").catch(function () {});
-        });
-      }
-
-      function safeUrl(value) {
-        try {
-          var url = new URL(value);
-          if (url.protocol !== "http:" && url.protocol !== "https:") return null;
-          return url.href;
-        } catch (e) {
-          return null;
-        }
-      }
-
-      function readCache() {
-        try {
-          var raw = localStorage.getItem(CACHE_KEY);
-          if (!raw) return null;
-          var entry = JSON.parse(raw);
-          if (!entry || !entry.url || !entry.savedAt) return null;
-          if (Date.now() - entry.savedAt > CACHE_TTL_MS) return null;
-          return safeUrl(entry.url);
-        } catch (e) {
-          return null;
-        }
-      }
-
-      function writeCache(url) {
-        try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify({ url: url, savedAt: Date.now() }));
-        } catch (e) {}
-      }
-
-      function showStatus(text) {
-        statusText.textContent = text;
-      }
-
-      function updateTarget(url) {
-        var host = url;
-        try { host = new URL(url).hostname; } catch (e) {}
-        domainText.textContent = host;
-        domainBadge.hidden = false;
-        directBtn.href = url;
-      }
-
-      function isWiki(url) {
-        try { return new URL(url).hostname === "purstream.wiki"; } catch (e) { return false; }
-      }
-
-      function showSplash() {
-        if (splashHidden) return;
-        splashHidden = true;
-        splash.classList.add("hidden");
-      }
-
-      function fail(message) {
-        if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
-        if (splashHidden) return;
-        spinner.hidden = true;
-        showStatus(message);
-        directBtn.hidden = false;
-        retryBtn.hidden = false;
-      }
-
-      function load(url) {
-        if (frame.dataset.url === url) return;
-
-        frame.dataset.url = url;
-        updateTarget(url);
-
-        if (loadTimer) clearTimeout(loadTimer);
-
-        // Si le site ne répond pas (blocage iframe, domaine down…), on propose
-        // toujours une sortie directe au lieu de laisser un écran noir.
-        loadTimer = setTimeout(function () {
-          fail("Le site met trop de temps à répondre.");
-        }, LOAD_TIMEOUT_MS);
-
-        frame.src = url;
-      }
-
-      frame.addEventListener("load", function () {
-        if (!frame.dataset.url) return;
-        if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
-        setTimeout(showSplash, 200);
-      });
-
-      // Bouton de secours après 3,5 s, même pendant le chargement normal.
-      setTimeout(function () {
-        if (!splashHidden) directBtn.hidden = false;
-      }, 3500);
-
-      function init() {
-        var cached = readCache();
-        if (cached && isWiki(cached)) cached = null;
-
-        if (cached) {
-          // Démarrage instantané avec la dernière URL connue…
-          load(cached);
-        }
-
-        var controller = new AbortController();
-        var timeoutId = setTimeout(function () { controller.abort(); }, API_TIMEOUT_MS);
-
-        fetch("/api/status", {
-          signal: controller.signal,
-          cache: "no-store",
-          headers: { Accept: "application/json" }
-        })
-          .then(function (response) {
-            if (!response.ok) throw new Error("HTTP " + response.status);
-            return response.json();
-          })
-          .then(function (data) {
-            var live = data && safeUrl(data.url);
-            if (!live) throw new Error("URL invalide");
-
-            if (isWiki(live)) {
-              // Le wiki interdit l'intégration en iframe (frame-ancestors).
-              // S'il n'y a pas de cache à afficher, on propose un accès direct
-              // plutôt qu'un écran noir.
-              if (!cached) {
-                showStatus("Adresse officielle indisponible pour le moment.");
-                directBtn.href = live;
-                directBtn.hidden = false;
-                retryBtn.hidden = false;
-              }
-              return;
-            }
-
-            writeCache(live);
-
-            if (frame.dataset.url !== live) {
-              // …puis correction silencieuse sur l'URL officielle.
-              load(live);
-            } else {
-              updateTarget(live);
-            }
-
-            showStatus("Connecté au serveur officiel.");
-          })
-          .catch(function () {
-            if (!cached) {
-              // L'API est injoignable et aucun cache : on ne charge jamais
-              // un ancien domaine mort. Le wiki sert de point de secours.
-              spinner.hidden = true;
-              showStatus("Serveur officiel momentanément indisponible.");
-              directBtn.href = FALLBACK_URL;
-              directBtn.hidden = false;
-              retryBtn.hidden = false;
-            } else {
-              showStatus("Vérification impossible, dernière adresse connue utilisée.");
-            }
-          })
-          .finally(function () {
-            clearTimeout(timeoutId);
-          });
-      }
-
-      init();
-    })();
-  </script>
+  <script src="/app.js"></script>
 </body>
 </html>
