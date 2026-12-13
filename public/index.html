@@ -257,6 +257,10 @@
         directBtn.href = url;
       }
 
+      function isWiki(url) {
+        try { return new URL(url).hostname === "purstream.wiki"; } catch (e) { return false; }
+      }
+
       function showSplash() {
         if (splashHidden) return;
         splashHidden = true;
@@ -302,6 +306,7 @@
 
       function init() {
         var cached = readCache();
+        if (cached && isWiki(cached)) cached = null;
 
         if (cached) {
           // Démarrage instantané avec la dernière URL connue…
@@ -324,6 +329,19 @@
             var live = data && safeUrl(data.url);
             if (!live) throw new Error("URL invalide");
 
+            if (isWiki(live)) {
+              // Le wiki interdit l'intégration en iframe (frame-ancestors).
+              // S'il n'y a pas de cache à afficher, on propose un accès direct
+              // plutôt qu'un écran noir.
+              if (!cached) {
+                showStatus("Adresse officielle indisponible pour le moment.");
+                directBtn.href = live;
+                directBtn.hidden = false;
+                retryBtn.hidden = false;
+              }
+              return;
+            }
+
             writeCache(live);
 
             if (frame.dataset.url !== live) {
@@ -331,17 +349,21 @@
               load(live);
             } else {
               updateTarget(live);
-              showStatus("Connecté au serveur officiel.");
             }
+
+            showStatus("Connecté au serveur officiel.");
           })
           .catch(function () {
             if (!cached) {
-              // L'API est injoignable et aucun cache : le wiki reste un
-              // point d'entrée fiable, jamais un ancien domaine mort.
-              showStatus("API indisponible, ouverture du wiki officiel…");
-              load(FALLBACK_URL);
+              // L'API est injoignable et aucun cache : on ne charge jamais
+              // un ancien domaine mort. Le wiki sert de point de secours.
+              spinner.hidden = true;
+              showStatus("Serveur officiel momentanément indisponible.");
+              directBtn.href = FALLBACK_URL;
+              directBtn.hidden = false;
+              retryBtn.hidden = false;
             } else {
-              showStatus("Serveur officiel injoignable, nouvelle tentative au prochain lancement.");
+              showStatus("Vérification impossible, dernière adresse connue utilisée.");
             }
           })
           .finally(function () {
