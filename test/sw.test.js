@@ -117,7 +117,7 @@ test("install précache le shell et activate purge les anciens caches", async ()
 
   const installEvent = { waitUntil(p) { this.promise = p; } };
   await harness.dispatch("install", installEvent);
-  const keys = [...harness.stores.get("purstream-shell-v1").keys()];
+  const keys = [...harness.stores.get("purstream-shell-v2").keys()];
   const paths = keys.map((key) => new URL(key).pathname).sort();
   assert.deepEqual(paths, [
     "/",
@@ -132,7 +132,7 @@ test("install précache le shell et activate purge les anciens caches", async ()
   const activateEvent = { waitUntil(p) { this.promise = p; } };
   await harness.dispatch("activate", activateEvent);
   assert.equal(harness.stores.has("purstream-shell-v0"), false);
-  assert.equal(harness.stores.has("purstream-shell-v1"), true);
+  assert.equal(harness.stores.has("purstream-shell-v2"), true);
 });
 
 test("navigation : stale-while-revalidate sur le shell", async () => {

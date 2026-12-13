@@ -2,7 +2,7 @@
 // (stale-while-revalidate) pour qu'un lancement hors-ligne ou un cache
 // HTTP évincé ouvre quand même l'écran Purstream, qui retente ensuite
 // l'API. /api/* n'est jamais mis en cache : la résolution reste fraîche.
-const CACHE_NAME = "purstream-shell-v1";
+const CACHE_NAME = "purstream-shell-v2";
 const PRECACHE_URLS = [
   "/",
   "/app.css",
