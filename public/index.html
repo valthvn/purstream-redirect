@@ -311,7 +311,7 @@
         var controller = new AbortController();
         var timeoutId = setTimeout(function () { controller.abort(); }, API_TIMEOUT_MS);
 
-        fetch("/api/status?ts=" + Date.now(), {
+        fetch("/api/status", {
           signal: controller.signal,
           cache: "no-store",
           headers: { Accept: "application/json" }

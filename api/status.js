@@ -47,6 +47,12 @@ export default async function handler(request) {
     {
       "Cache-Control": refresh
         ? "no-store, max-age=0"
+        : "public, max-age=0, s-maxage=120, stale-while-revalidate=600",
+      "CDN-Cache-Control": refresh
+        ? "no-store"
+        : "public, s-maxage=120, stale-while-revalidate=600",
+      "Vercel-CDN-Cache-Control": refresh
+        ? "no-store"
         : "public, s-maxage=120, stale-while-revalidate=600",
     },
   );
