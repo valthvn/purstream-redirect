@@ -1,40 +1,86 @@
-# 📱 Purstream PWA & Auto-Redirect (Vercel)
+# 📱 Purstream — PWA & redirection automatique (Vercel)
 
-Application Web Progressive (PWA) de **Purstream** déployable sur **Vercel**.
+Application Web Progressive + fonctions Edge qui **redirigent toujours vers le
+domaine officiel actif de Purstream**, en s'appuyant sur l'API publique de
+[purstream.wiki](https://purstream.wiki/).
 
-Cette application résout définitivement le problème des changements d'adresse :
-1. **Elle s'installe comme une vraie application native** sur votre PC (Windows/Mac) ou téléphone (Android/iOS) avec l'icône officielle de Purstream.
-2. **Elle reste toujours en mode application** (fenêtre autonome sans barre d'adresse de navigateur).
-3. À chaque lancement, elle contacte automatiquement l'API en temps réel pour **charger la dernière adresse officielle active** (ex: `purstream.ad`, `purstream.la`, etc.). Même si Purstream change d'adresse demain, votre application continuera de fonctionner sans avoir besoin de la réinstaller !
-
----
-
-## 🚀 Comment installer l'application sur vos appareils
-
-Une fois déployé sur Vercel :
-
-### Sur PC / Mac (Google Chrome, Microsoft Edge, Brave) :
-1. Ouvrez votre lien Vercel (ex: `https://purstream-redirect.vercel.app`).
-2. Dans la barre d'adresse tout à droite, cliquez sur l'icône **« Installer l'application Purstream »** (ou menu `...` > *« Installer Purstream »*).
-3. Cliquez sur **Installer**.
-4. L'application Purstream s'ouvre dans sa propre fenêtre indépendante et crée un raccourci sur votre Bureau et dans le menu Démarrer !
-
-### Sur Android (Chrome) :
-1. Ouvrez le lien sur Chrome.
-2. Appuyez sur le menu (les 3 points en haut à droite) > **« Ajouter à l'écran d'accueil »** ou **« Installer l'application »**.
-3. L'icône Purstream apparaît parmi vos applications.
-
-### Sur iPhone / iPad (Safari) :
-1. Ouvrez le lien dans Safari.
-2. Appuyez sur le bouton de partage (icône avec la flèche vers le haut).
-3. Sélectionnez **« Sur l'écran d'accueil »**.
+Le domaine officiel change régulièrement (`purstream.ad`, `purstream.la`,
+`purstream.eat`…). L'application n'est donc jamais figée sur une adresse :
+elle interroge le wiki à chaque lancement et se corrige toute seule.
 
 ---
 
-## 🛠️ Structure technique
+## Ce que fait le repo
 
-- **`public/manifest.json` :** Manifeste Web App avec le thème officiel sombre (`#121118`), les icônes haute résolution et le mode `standalone`.
-- **`public/sw.js` :** Service Worker validant les critères d'installation PWA des navigateurs.
-- **`public/index.html` :** Conteneur plein écran fluide avec splash screen initial aux couleurs de Purstream.
-- **`api/status.js` :** Fonction Vercel Edge qui interroge l'API de monitoring sans blocage CORS et fournit le domaine actif.
-- **`api/redirect.js` :** Endpoint alternatif pour ceux qui souhaitent une redirection HTTP 307 brute.
+| Route | Rôle |
+| --- | --- |
+| `/` | PWA plein écran : affiche le domaine actif dans une iframe, avec cache local 6 h et correction en arrière-plan. |
+| `/api/status` | JSON `{ url, domain, source, cached, checkedAt }` — URL officielle résolue. |
+| `/direct` ou `/go` | Redirection HTTP **307** immédiate vers le domaine actif. |
+| `/api/redirect` | Même redirection, en accès direct. |
+
+### Résolution de l'URL
+
+1. `https://purstream.wiki/api/server-status` → serveur `main` (s'il est `reachable`).
+2. Sinon `https://purstream.wiki/api/status` → champ `domain`.
+3. Sinon `https://purstream.wiki/` (le wiki, toujours en ligne).
+
+Toutes les valeurs sont validées (`normalizeTarget`) : protocole HTTP(S), nom
+d'hôte valide, URL terminée par un slash. Un ancien domaine mort ne peut donc
+plus être renvoyé par erreur.
+
+Cache :
+
+- mémoire Edge : 4 minutes par isolate ;
+- CDN : `s-maxage=120, stale-while-revalidate=600` sur `/api/status` ;
+- navigateur : 6 h, corrigé dès que l'API répond.
+
+---
+
+## Installation de la PWA
+
+### PC / Mac (Chrome, Edge, Brave)
+1. Ouvrir `https://purstream-redirect.vercel.app`.
+2. Cliquer sur l'icône **Installer** dans la barre d'adresse (ou menu `…` → *Installer Purstream*).
+
+### Android (Chrome)
+Menu `⋮` → **Ajouter à l'écran d'accueil** / **Installer l'application**.
+
+### iPhone / iPad (Safari)
+Bouton Partager → **Sur l'écran d'accueil**.
+
+---
+
+## Déploiement
+
+Le repo est relié à Vercel : **chaque push sur `main` déclenche un déploiement
+de production**. Aucune étape de build (site statique + fonctions Edge).
+
+```bash
+npm i -g vercel
+vercel --prod
+```
+
+---
+
+## Structure
+
+```
+api/
+  index.js        # redirect 307 (alias)
+  redirect.js     # redirect 307 (/direct, /go)
+  status.js       # résolution JSON de l'URL active
+lib/
+  purstream.js    # source de vérité : API du wiki + validation + cache
+public/
+  index.html      # PWA
+  manifest.json   # manifeste d'installation
+  sw.js           # service worker (installation PWA uniquement)
+  *.png / *.ico   # icônes officielles
+vercel.json       # rewrites / en-têtes
+```
+
+> Le fichier `middleware.js` (reverse proxy de la SPA) a été retiré : il faisait
+> échouer le déploiement Vercel et ne pouvait pas fonctionner (API sur un autre
+> domaine, CORS, chemins d'assets absolus). La redirection 307 est la bonne
+> approche.

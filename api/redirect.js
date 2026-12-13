@@ -1,38 +1,22 @@
+import { resolveLiveUrl } from "../lib/purstream.js";
+
 export const config = {
-  runtime: 'edge',
+  runtime: "edge",
 };
 
-const DEFAULT_URL = "https://purstream.ad/";
+/**
+ * Redirection HTTP brute (307) vers le domaine officiel actif.
+ * Utilisable via /direct ou /go.
+ */
+export default async function handler() {
+  const { url } = await resolveLiveUrl();
 
-export default async function handler(request) {
-  let targetUrl = DEFAULT_URL;
-
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2500);
-
-    const res = await fetch("https://purstream.wiki/api/server-status", {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Referer": "https://purstream.wiki/",
-        "Origin": "https://purstream.wiki",
-        "Accept": "application/json"
-      },
-      signal: controller.signal
-    });
-
-    clearTimeout(timeoutId);
-
-    if (res.ok) {
-      const data = await res.json();
-      const mainServer = data.servers?.find(s => s.id === 'main');
-      if (mainServer && mainServer.url) {
-        targetUrl = mainServer.url;
-      }
-    }
-  } catch (error) {
-    console.error("Erreur redirect:", error);
-  }
-
-  return Response.redirect(targetUrl, 307);
+  return new Response(null, {
+    status: 307,
+    headers: {
+      Location: url,
+      "Cache-Control": "no-store, max-age=0, must-revalidate",
+      "Access-Control-Allow-Origin": "*",
+    },
+  });
 }
