@@ -140,6 +140,8 @@ test("le wiki n'est jamais chargé en iframe : accès direct proposé", async ()
   assert.equal(elements["direct-btn"].hidden, false);
   assert.equal(elements["direct-btn"].href, "https://purstream.wiki/");
   assert.equal(elements["retry-btn"].hidden, false);
+  assert.equal(elements["domain-badge"].hidden, false);
+  assert.equal(elements["domain-text"].textContent, "purstream.wiki");
 });
 
 test("une URL d'API invalide retombe sur le wiki en accès direct", async () => {
@@ -159,6 +161,8 @@ test("API injoignable sans cache : secours wiki, aucun iframe", async () => {
   assert.equal(elements["app-frame"].src, "");
   assert.equal(elements["direct-btn"].hidden, false);
   assert.equal(elements["direct-btn"].href, "https://purstream.wiki/");
+  assert.equal(elements["domain-badge"].hidden, false);
+  assert.equal(elements["domain-text"].textContent, "purstream.wiki");
 });
 
 test("API injoignable avec cache frais : le cache reste affiché", async () => {

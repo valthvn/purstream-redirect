@@ -171,7 +171,7 @@
           if (!cached) {
             spinner.hidden = true;
             showStatus("Adresse officielle indisponible pour le moment.");
-            directBtn.href = live;
+            updateTarget(live);
             directBtn.hidden = false;
             retryBtn.hidden = false;
           }
@@ -190,7 +190,7 @@
         if (!cached) {
           spinner.hidden = true;
           showStatus("Serveur officiel momentanément indisponible.");
-          directBtn.href = FALLBACK_URL;
+          updateTarget(FALLBACK_URL);
           directBtn.hidden = false;
           retryBtn.hidden = false;
         } else {
